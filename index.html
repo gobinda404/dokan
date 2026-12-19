@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>চায়ের দোকানের হিসাব</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14432b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ea;--card:#fff;--ink:#1c2620;--mute:#66736b;--line:#d9e1d5;--pri:#14432b;--pri2:#1f6b43;--amb:#c98400;--red:#b3261e;--ok:#1f7a45}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:'Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;padding-bottom:84px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+header{background:var(--pri);color:#fff;padding:14px 0 18px;border-radius:0 0 20px 20px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:20px;margin:0;font-weight:700;cursor:pointer}
+.sub{font-size:13px;opacity:.8}
+.due{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;text-align:right}
+.due b{display:block;font-size:19px}
+section{display:none;padding-top:14px}
+section.on{display:block}
+h2{font-size:17px;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.item{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 10px;text-align:center;font:inherit;color:inherit;cursor:pointer;min-height:84px}
+.item:active{transform:scale(.97)}
+.item .n{font-size:18px;font-weight:600;display:block}
+.item .p{color:var(--mute);font-size:14px}
+.item.sel{border-color:var(--pri2);background:#e8f4ec}
+.item.sel{border-left-color:var(--gc)}
+.badge{position:absolute;top:-8px;right:-6px;background:var(--amb);color:#fff;border-radius:999px;min-width:28px;height:28px;display:grid;place-items:center;font-weight:700;font-size:14px;padding:0 6px}
+.item.add{border-style:dashed;color:var(--pri2);display:grid;place-items:center;font-weight:600}
+.cartbar{position:sticky;bottom:78px;margin-top:14px;background:var(--card);border:2px solid var(--pri);border-radius:16px;padding:12px;box-shadow:0 6px 20px rgba(20,67,43,.18)}
+.cartbar .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.cartbar .tot{font-size:24px;font-weight:700;color:var(--pri)}
+.lines{font-size:14px;color:var(--mute);margin-bottom:10px}
+.row{display:flex;gap:8px}
+button.b{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;flex:1;color:#fff;background:var(--pri)}
+button.b.amb{background:var(--amb)}
+button.b.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button.b.red{background:var(--red)}
+button.b.sm{padding:8px 12px;font-size:14px;flex:none}
+button.b:disabled{opacity:.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.li small{color:var(--mute);display:block}
+.amt{font-weight:700;white-space:nowrap}
+.red{color:var(--red)}.ok{color:var(--ok)}
+input,select{font:inherit;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid #7fc79c;outline-offset:1px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat span{color:var(--mute);font-size:13px;display:block}
+.stat b{font-size:20px}
+.notice{background:#fff4d6;border:1px solid #ecd48a;border-radius:12px;padding:10px 12px;margin:12px 0;font-size:14px}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding:0}
+nav button{font:inherit;font-size:13px;border:0;background:none;padding:10px 2px 9px;color:var(--mute);cursor:pointer;font-weight:500}
+nav button i{display:block;font-style:normal;font-size:22px;line-height:1.1}
+nav button.on{color:var(--pri);font-weight:700}
+dialog{border:0;border-radius:18px;padding:18px;width:min(92vw,460px);max-height:86vh;color:var(--ink)}
+dialog::backdrop{background:rgba(10,25,16,.5)}
+dialog h3{margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c2620;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{font:inherit;font-size:15px;white-space:nowrap;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.item .g{display:block;font-size:12px;color:var(--mute)}
+a.tel{color:var(--pri2);text-decoration:none;font-size:14px}
+.big{display:flex;justify-content:space-between;align-items:baseline;background:#eef5ee;border-radius:14px;padding:12px 14px;margin-bottom:6px}
+.big b{font-size:28px;color:var(--pri)}
+.res{border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:600;background:#f1f5ee}
+.res.ok{background:#e3f3e8;color:var(--ok)}.res.dw{background:#fff1d6;color:#8a5a00}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:13px;border-radius:999px;padding:2px 10px;background:#eef2ea}
+.tag.ok{background:#e3f3e8;color:var(--ok)}.tag.red{background:#fde7e5;color:var(--red)}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.card.tx{padding-bottom:10px}
+.prev{width:100%;max-height:52vh;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
+.el{display:grid;grid-template-columns:1fr 78px 14px 64px;gap:6px;align-items:center;margin-bottom:6px}
+.el i{font-style:normal;color:var(--mute);text-align:center}
+.item{border-left:6px solid var(--gc,var(--line))}
+.wrapbtn{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+@media (min-width:520px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1 id="shop" title="নাম বদলাতে চাপ দিন"></h1><div class="sub" id="today"></div></div>
+  <div class="due"><span class="sub">মোট বাকি</span><b id="totdue">৳ ০</b></div>
+</div></header>
+
+<main class="wrap">
+<section id="s-sell" class="on">
+  <div id="bkNotice"></div>
+  <h2>কী বিক্রি হলো? <span class="sub" style="color:var(--mute);font-weight:400">চাপ দিয়ে যোগ করুন</span></h2>
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="items"></div>
+  <div class="row" style="margin-top:10px"><button class="b ghost sm" onclick="customLine()">+ অন্য দাম</button><button class="b ghost sm" onclick="toggleEdit()" id="editBtn">✎ পণ্য ও দাম বদলান</button></div>
+  <div class="cartbar" id="cart" hidden>
+    <div class="top"><span>মোট</span><span class="tot" id="cartTot"></span></div>
+    <div class="lines" id="cartLines"></div>
+    <div class="row">
+      <button class="b ghost sm" onclick="clearCart()">মুছুন</button>
+      <button class="b ghost" onclick="quickCash()">⚡ ঠিক নগদ</button>
+      <button class="b" onclick="checkout()">টাকা নিন / বাকি</button>
+    </div>
+  </div>
+</section>
+
+<section id="s-baki">
+  <div class="row"><input id="q" placeholder="নাম বা ফোন দিয়ে খুঁজুন" oninput="renderBaki()"><button class="b sm" onclick="newCust()">+ নতুন</button></div>
+  <div class="wrapbtn"><button class="b ghost sm" onclick="bakiPic()">📷 সব বাকির তালিকা (ছবি)</button></div>
+  <div id="custList" style="margin-top:8px"></div>
+</section>
+
+<section id="s-hisab">
+  <label for="dt" style="margin-top:0">তারিখ</label>
+  <input type="date" id="dt" onchange="renderHisab()">
+  <div class="stats" id="stats"></div>
+  <div class="wrapbtn"><button class="b ghost sm" onclick="dayPic()">📷 এই দিনের হিসাব</button><button class="b ghost sm" onclick="weekPic()">📷 সাপ্তাহিক হিসাব</button><button class="b ghost sm" onclick="bakiPic()">📷 বাকির তালিকা</button></div>
+  <h2>লেনদেন</h2>
+  <div id="txList"></div>
+  <h2>শেষ ৭ দিন</h2>
+  <div id="week"></div>
+</section>
+
+<section id="s-back">
+  <div class="card">
+    <b>দোকানের তথ্য</b>
+    <p class="hint">এগুলো ইনভয়েস ও রিপোর্টের ছবিতে ছাপা হবে।</p>
+    <label for="sn">দোকানের নাম</label><input id="sn" onchange="saveShop()">
+    <label for="sp">দোকানের ফোন নম্বর</label><input id="sp" type="tel" onchange="saveShop()">
+    <label for="sa">ঠিকানা</label><input id="sa" onchange="saveShop()">
+    <label for="snote">ইনভয়েসের নিচের লেখা</label><input id="snote" onchange="saveShop()">
+  </div>
+  <div class="card">
+    <b>গুগল ড্রাইভে ব্যাকআপ (জিমেইল দিয়ে লগইন)</b>
+    <p class="hint">জিমেইল দিয়ে লগইন করলে হিসাব আপনার গুগল ড্রাইভের গোপন ঘরে জমা হয়। লগইনের পর প্রতিটি লেখার কিছুক্ষণ পর নিজে নিজে ব্যাকআপ হয়।</p>
+    <div class="notice" id="gNote" hidden></div>
+    <label for="gcid">গুগল Client ID (একবার বসাতে হবে)</label>
+    <input id="gcid" placeholder="xxxx.apps.googleusercontent.com" onchange="saveG()">
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">
+      <button class="b" onclick="gLogin()">জিমেইল দিয়ে লগইন</button>
+      <button class="b ghost" onclick="gUpload(true)">এখনই ব্যাকআপ</button>
+      <button class="b ghost" onclick="gRestore()">ড্রাইভ থেকে ফেরত</button>
+    </div>
+    <p class="hint" id="gStat"></p>
+  </div>
+  <div class="card">
+    <b>জিমেইলে মেইল করে রাখুন</b>
+    <p class="hint">লগইন ছাড়াই চলে। নিজের ঠিকানায় মেইল লেখা খুলবে, "Send" চাপতে হবে।</p>
+    <label for="em">জিমেইল ঠিকানা</label>
+    <input id="em" type="email" placeholder="example@gmail.com" onchange="saveEmail()">
+    <div class="row" style="margin-top:12px;flex-wrap:wrap">
+      <button class="b" onclick="mailBackup()">জিমেইলে পাঠান</button>
+      <button class="b ghost" onclick="dl()">ফাইল ডাউনলোড</button>
+    </div>
+    <p class="hint" id="lastBk"></p>
+  </div>
+  <div class="card">
+    <b>ফাইল থেকে ফেরত আনুন</b>
+    <p class="hint">আগে ডাউনলোড করা ব্যাকআপ ফাইল (.json) বেছে নিন। বর্তমান হিসাব বদলে যাবে।</p>
+    <input type="file" id="rf" accept=".json,application/json" onchange="restore(this)">
+  </div>
+  <div class="card">
+    <b>সব মুছে নতুন করে শুরু</b>
+    <p class="hint">আগে ব্যাকআপ নিয়ে নিন।</p>
+    <button class="b red sm" onclick="wipe()">সব হিসাব মুছুন</button>
+  </div>
+</section>
+</main>
+
+<nav><div class="wrap">
+  <button class="on" data-t="sell"><i>🍵</i>বিক্রি</button>
+  <button data-t="baki"><i>📒</i>বাকি</button>
+  <button data-t="hisab"><i>📊</i>হিসাব</button>
+  <button data-t="back"><i>⚙️</i>সেটিংস</button>
+</div></nav>
+
+<dialog id="dlg"></dialog>
+<dialog id="dlg2"></dialog>
+<datalist id="gl"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bn=n=>Number(n).toLocaleString('bn-BD');
+const tk=n=>'৳ '+bn(n);
+const dk=t=>new Date(t).toLocaleDateString('sv');
+const tm=t=>new Date(t).toLocaleTimeString('bn-BD',{hour:'numeric',minute:'2-digit'});
+const dfmt=t=>new Date(t).toLocaleDateString('bn-BD',{day:'numeric',month:'short'});
+function num(s){if(s==null)return NaN;s=String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/,/g,'').trim();return s===''?NaN:Number(s)}
+
+const KEY='chai_hisab_v1';
+function fresh(){return{shop:'চায়ের দোকান',phone:'',addr:'',note:'ধন্যবাদ, আবার আসবেন!',inv:0,email:'',gcid:'',lastBackup:0,driveAt:0,nid:20,
+  items:[{id:1,n:'চা',p:5,g:'চা'},{id:2,n:'চা',p:10,g:'চা'},{id:3,n:'পান',p:10,g:'পান'},{id:4,n:'চানাচুর',p:10,g:'চানাচুর'},{id:5,n:'বিস্কুট',p:5,g:'বিস্কুট'}],cust:[],tx:[]}}
+function fix(r){
+  r.items.forEach(i=>{if(!i.g)i.g=i.n});
+  r.tx.forEach(x=>{
+    if(x.k==='cash')Object.assign(x,{k:'sale',total:x.amt,paid:x.amt,due:0,recv:x.amt,change:0,cid:x.cid||null});
+    else if(x.k==='baki'&&x.lines&&x.lines.length)Object.assign(x,{k:'sale',total:x.amt,paid:0,due:x.amt,recv:0,change:0});
+  });
+  r.inv=r.inv||0;return r}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items)&&Array.isArray(d.tx)){return fix(Object.assign(fresh(),d))}}catch(e){}return fresh()}
+let S=load(),cart={},ex=[],edit=false,grp='সব';
+let bkTimer=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('সেভ করা যায়নি — ফাইল ডাউনলোড করে রাখুন')}
+  clearTimeout(bkTimer);if(tok&&Date.now()<tokExp)bkTimer=setTimeout(()=>gUpload(false),4000)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+const nid=()=>S.nid++;
+
+/* ---------- ডায়ালগ/ফর্ম (prompt ব্যবহার হয় না) ---------- */
+function openDlg(h){const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal()}
+let curCust=null;
+function closeDlg(){$('#dlg').close()}
+$('#dlg').addEventListener('close',()=>{curCust=null});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+$('#dlg2').addEventListener('click',e=>{if(e.target.id==='dlg2')e.target.close()});
+function form(title,fields,ok,cb,extra){
+  const d=$('#dlg2');
+  d.innerHTML=`<form id="ff"><h3>${E(title)}</h3>${fields.map((f,i)=>`<label for="f${i}">${E(f.l)}</label><input id="f${i}" type="${f.t||'text'}" ${f.m?'inputmode="decimal"':''} ${f.list?`list="${f.list}"`:''} value="${E(f.v)}" placeholder="${E(f.ph||'')}" autocomplete="off">`).join('')}${extra||''}<div class="row" style="margin-top:14px"><button type="button" class="b ghost" onclick="$('#dlg2').close()">বাতিল</button><button class="b" type="submit">${E(ok)}</button></div></form>`;
+  $('#ff').onsubmit=e=>{e.preventDefault();const v=fields.map((f,i)=>$('#f'+i).value.trim());if(cb(v)!==false)d.close()};
+  if(!d.open)d.showModal();setTimeout(()=>$('#f0')&&$('#f0').focus(),50)
+}
+function ask(msg,cb,okText){
+  const d=$('#dlg2');
+  d.innerHTML=`<h3 style="white-space:pre-line">${E(msg)}</h3><div class="row" style="margin-top:14px"><button class="b ghost" onclick="$('#dlg2').close()">না</button><button class="b red" id="yes">${E(okText||'হ্যাঁ')}</button></div>`;
+  $('#yes').onclick=()=>{d.close();cb()};if(!d.open)d.showModal()
+}
+
+/* ---------- হিসাব ---------- */
+function bal(cid){let b=0;for(const x of S.tx){if(x.cid!==cid)continue;if(x.k==='sale')b+=x.due;else if(x.k==='baki')b+=x.amt;else if(x.k==='pay')b-=x.amt}return b}
+function totalDue(){return S.cust.reduce((a,c)=>a+Math.max(0,bal(c.id)),0)}
+const cname=id=>(S.cust.find(c=>c.id===id)||{n:'(মুছে ফেলা)'}).n;
+function lineText(x){if(x.k==='pay')return 'জমা নিলাম';if(!x.lines||!x.lines.length)return x.note||'বাকি যোগ';return x.lines.map(l=>l.n+(l.p!=null?' '+bn(l.p):'')+(l.q>1?' ×'+bn(l.q):'')).join(', ')}
+
+/* ---------- ট্যাব ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
+  b.classList.add('on');$('#s-'+b.dataset.t).classList.add('on');render()});
+
+function render(){
+  $('#shop').textContent=S.shop;
+  $('#today').textContent=new Date().toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long'});
+  $('#totdue').textContent=tk(totalDue());
+  renderItems();renderBaki();renderHisab();renderBack();
+}
+
+/* ---------- বিক্রি ---------- */
+const hue=g=>{let h=0;for(const c of String(g))h=(h*31+c.charCodeAt(0))%360;return h};
+const groups=()=>[...new Set(S.items.map(i=>i.g||i.n))];
+function renderItems(){
+  const gs=groups();if(grp!=='সব'&&!gs.includes(grp))grp='সব';
+  $('#gl').innerHTML=gs.map(g=>`<option value="${E(g)}">`).join('');
+  $('#chips').innerHTML=['সব',...gs].map(g=>`<button class="chip ${g===grp?'on':''}" data-g="${E(g)}">${E(g)}</button>`).join('');
+  document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>{grp=c.dataset.g;renderItems()});
+  const list=S.items.filter(i=>grp==='সব'||i.g===grp);
+  $('#items').innerHTML=list.map(i=>`<button class="item ${cart[i.id]?'sel':''}" style="--gc:hsl(${hue(i.g)} 50% 40%)" onclick="tapItem(${i.id})">${cart[i.id]?`<span class="badge">${bn(cart[i.id])}</span>`:''}<span class="n">${E(i.n)}</span><span class="p">${edit?'✎ ':''}${tk(i.p)}</span></button>`).join('')+
+  `<button class="item add" onclick="itemForm()">+ নতুন পণ্য</button>`;
+  $('#editBtn').textContent=edit?'✓ হয়ে গেছে':'✎ পণ্য ও দাম বদলান';
+  const ids=Object.keys(cart).filter(k=>cart[k]>0&&S.items.some(x=>x.id==k));
+  $('#cart').hidden=!(ids.length||ex.length);
+  if(ids.length||ex.length){
+    const c=cartLines();$('#cartTot').textContent=tk(c.t);$('#cartLines').textContent=c.ls.map(l=>l.n+' '+bn(l.p)+' ×'+bn(l.q)).join(' · ')
+  }
+}
+function tapItem(id){if(edit){itemForm(id);return}cart[id]=(cart[id]||0)+1;renderItems()}
+function clearCart(){cart={};ex=[];renderItems()}
+function toggleEdit(){edit=!edit;if(edit)toast('এখন যেকোনো পণ্যে চাপ দিয়ে বদলান বা মুছুন');renderItems()}
+function itemForm(id){
+  const i=id?S.items.find(x=>x.id===id):null;
+  form(i?'পণ্য বদলান':'নতুন পণ্য',[
+    {l:'পণ্যের নাম (যেমন: চা, গোল্ড লিফ)',v:i?i.n:'',ph:'নাম'},
+    {l:'দাম (টাকা)',v:i?i.p:'',m:1,ph:'যেমন ১০'},
+    {l:'গ্রুপ (যেমন: চা, সিগারেট)',v:i?i.g:(grp!=='সব'?grp:''),list:'gl',ph:'না লিখলে নামই গ্রুপ'}
+  ],'সেভ করুন',v=>{
+    const p=num(v[1]);if(!v[0]){toast('নাম লিখুন');return false}if(!(p>=0)){toast('দাম সংখ্যায় লিখুন');return false}
+    if(i){i.n=v[0];i.p=p;i.g=v[2]||v[0]}else{S.items.push({id:nid(),n:v[0],p,g:v[2]||v[0]});if(v[2])grp=v[2]}
+    save();render();toast('সেভ হয়েছে')
+  },i?`<button type="button" class="b ghost sm red" style="margin-top:12px" onclick="delItem(${i.id})">এই পণ্যটি মুছুন</button>`:'')
+}
+function delItem(id){const i=S.items.find(x=>x.id===id);ask('"'+i.n+' '+bn(i.p)+' টাকা" মুছবেন?',()=>{S.items=S.items.filter(x=>x.id!==id);delete cart[id];save();render()},'মুছুন')}
+function customLine(){
+  form('অন্য দামে বিক্রি',[{l:'কী বিক্রি (না লিখলে "খুচরা")',v:'',ph:'খুচরা'},{l:'দাম (টাকা)',v:'',m:1}],'কার্টে যোগ',v=>{
+    const p=num(v[1]);if(!(p>0)){toast('দাম লিখুন');return false}ex.push({n:v[0]||'খুচরা',p,q:1});renderItems()})
+}
+function cartLines(){
+  const ls=[];let t=0;
+  for(const k in cart){const i=S.items.find(x=>x.id==k);if(i&&cart[k]>0){ls.push({n:i.n,q:cart[k],p:i.p});t+=i.p*cart[k]}}
+  ex.forEach(e=>{ls.push({...e});t+=e.p*e.q});return{ls,t}
+}
+function quickCash(){
+  const{ls,t}=cartLines();if(!ls.length)return;
+  S.tx.push({id:nid(),t:Date.now(),k:'sale',inv:++S.inv,lines:ls,amt:t,total:t,paid:t,due:0,recv:t,change:0,cid:null});
+  cart={};ex=[];save();render();toast('নগদ '+tk(t)+' — লেখা হয়েছে')
+}
+function checkout(){
+  const{ls,t}=cartLines();if(!ls.length)return;
+  openDlg(`<h3>হিসাব মিলিয়ে নিন</h3>
+  <div class="big"><span>মোট</span><b>${tk(t)}</b></div>
+  <label for="rc">কাস্টমার কত টাকা দিলেন?</label>
+  <input id="rc" inputmode="decimal" value="${t}" autocomplete="off">
+  <div class="chips" style="margin-top:8px"><button class="chip" data-v="${t}">ঠিক টাকা</button>${[50,100,200,500,1000].map(v=>`<button class="chip" data-v="${v}">${bn(v)}</button>`).join('')}<button class="chip" data-v="0">কিছুই দেয়নি</button></div>
+  <div id="res" class="res"></div>
+  <label for="cs">কাস্টমার <span style="color:var(--mute)">(বাকি থাকলে বা ইনভয়েস দিতে চাইলে)</span></label>
+  <select id="cs"><option value="">— খুচরা কাস্টমার —</option>${S.cust.map(c=>`<option value="${c.id}">${E(c.n)}${bal(c.id)>0?' (আগের বাকি '+tk(bal(c.id))+')':''}</option>`).join('')}<option value="new">+ নতুন কাস্টমার</option></select>
+  <div id="nw" hidden><label for="nn">নাম</label><input id="nn" placeholder="কাস্টমারের নাম"><label for="np">ফোন নম্বর (হোয়াটসঅ্যাপের জন্য)</label><input id="np" type="tel" inputmode="tel" placeholder="০১৭XXXXXXXX"></div>
+  <div class="row" style="margin-top:14px"><button class="b ghost" onclick="closeDlg()">বাতিল</button><button class="b" onclick="doCheckout()">সেভ করুন</button></div>`);
+  const upd=()=>{const raw=$('#rc').value.trim(),rv=raw===''?0:num(raw),r=$('#res');
+    if(!(rv>=0)){r.className='res';r.textContent='সংখ্যা লিখুন';return}
+    if(rv>t){r.className='res ok';r.textContent='ফেরত দিন '+tk(rv-t)}
+    else if(rv===t){r.className='res ok';r.textContent='ঠিক আছে — পুরো টাকা পেয়েছেন'}
+    else{r.className='res dw';r.textContent='বাকি থাকবে '+tk(t-rv)+' — কাস্টমার বেছে নিন'}};
+  $('#rc').oninput=upd;
+  document.querySelectorAll('#dlg .chip').forEach(c=>c.onclick=()=>{$('#rc').value=c.dataset.v;upd()});
+  $('#cs').onchange=()=>{$('#nw').hidden=$('#cs').value!=='new'};
+  upd()
+}
+function doCheckout(){
+  const{ls,t}=cartLines();const raw=$('#rc').value.trim(),rv=raw===''?0:num(raw);
+  if(!(rv>=0)){toast('টাকার পরিমাণ ঠিক নয়');return}
+  const paid=Math.min(rv,t),due=t-paid,change=Math.max(0,rv-t),v=$('#cs').value;
+  if(due>0&&!v){toast('বাকি থাকলে কাস্টমার বেছে নিন');return}
+  let cid=null;
+  if(v==='new'){const n=$('#nn').value.trim();if(!n){toast('কাস্টমারের নাম লিখুন');return}cid=nid();S.cust.push({id:cid,n,ph:$('#np').value.trim()})}
+  else if(v)cid=Number(v);
+  const tx={id:nid(),t:Date.now(),k:'sale',inv:++S.inv,lines:ls,amt:t,total:t,paid,due,recv:rv,change,cid};
+  S.tx.push(tx);cart={};ex=[];save();render();
+  if(cid){
+    openDlg(`<h3>✓ লেখা হয়েছে</h3><div class="res ok">${E(cname(cid))} — মোট ${tk(t)}${change?' · ফেরত '+tk(change):''}${due?' · বাকি '+tk(due):''}</div>
+    <div class="row" style="margin-top:12px"><button class="b" onclick="closeDlg();invoice(${tx.id})">🧾 ইনভয়েস ছবি</button><button class="b ghost" onclick="closeDlg()">বন্ধ</button></div>`)
+  }else{closeDlg();toast('লেখা হয়েছে'+(change?' — ফেরত '+tk(change):''))}
+}
+
+/* ---------- বাকি ---------- */
+function newCust(){
+  form('নতুন গ্রাহক',[{l:'নাম',v:''},{l:'ফোন নম্বর',v:'',t:'tel',ph:'০১৭XXXXXXXX'}],'সেভ করুন',v=>{
+    if(!v[0]){toast('নাম লিখুন');return false}S.cust.push({id:nid(),n:v[0],ph:v[1]});save();render();toast('গ্রাহক যোগ হয়েছে')})
+}
+function renderBaki(){
+  const q=($('#q').value||'').trim().toLowerCase();
+  const list=S.cust.filter(c=>!q||c.n.toLowerCase().includes(q)||(c.ph||'').includes(q)).map(c=>({c,b:bal(c.id)})).sort((a,b)=>b.b-a.b);
+  $('#custList').innerHTML=list.length?list.map(({c,b})=>`<div class="card li" onclick="openCust(${c.id})"><div><b>${E(c.n)}</b><small>${c.ph?`<a class="tel" href="tel:${E(c.ph)}" onclick="event.stopPropagation()">📞 ${E(c.ph)}</a>`:'ফোন নম্বর নেই'}</small></div><div class="amt ${b>0?'red':'ok'}">${b>0?tk(b):b<0?'অগ্রিম '+tk(-b):'পরিষ্কার'}</div></div>`).join(''):`<div class="empty">${S.cust.length?'কাউকে পাওয়া যায়নি':'এখনো কোনো গ্রাহক নেই। "+ নতুন" চাপুন, অথবা বিক্রির পাতা থেকে বাকি দিন।'}</div>`
+}
+function openCust(id){
+  const c=S.cust.find(x=>x.id===id);if(!c)return;curCust=id;const b=bal(id);
+  const hist=S.tx.filter(x=>x.cid===id).sort((a,b)=>b.t-a.t);
+  const sms=c.ph&&b>0?`<a class="b ghost sm" style="text-decoration:none;text-align:center;display:block" href="sms:${E(c.ph)}?body=${encodeURIComponent('আসসালামু আলাইকুম, '+S.shop+'-এ আপনার '+bn(b)+' টাকা বাকি আছে। সুবিধামতো দিয়ে দেবেন, ধন্যবাদ।')}">SMS পাঠান</a>`:'';
+  openDlg(`<h3>${E(c.n)}</h3>
+  <p class="hint" style="margin-top:-6px">${c.ph?`<a class="tel" href="tel:${E(c.ph)}">📞 ${E(c.ph)}</a>`:'ফোন নম্বর নেই — নিচে "নাম/ফোন বদলান" থেকে দিন'}</p>
+  <div class="stat"><span>বাকি</span><b class="${b>0?'red':'ok'}">${b>=0?tk(b):'অগ্রিম '+tk(-b)}</b></div>
+  <div class="row" style="margin:10px 0;flex-wrap:wrap"><button class="b" onclick="payCust(${id})">টাকা জমা নিন</button><button class="b amb" onclick="addBaki(${id})">বাকি যোগ</button></div><div class="wrapbtn"><button class="b ghost sm" onclick="stmtPic(${id})">📷 হিসাবের ছবি</button>${sms}</div>
+  <div style="max-height:34vh;overflow:auto">${hist.length?hist.map(txCard).join(''):'<div class="empty">কোনো লেনদেন নেই</div>'}</div>
+  <div class="row" style="margin-top:10px"><button class="b ghost sm" onclick="renameCust(${id})">নাম/ফোন বদলান</button><button class="b ghost sm red" onclick="delCust(${id})">মুছুন</button><button class="b ghost" onclick="closeDlg()">বন্ধ</button></div>`)
+}
+function payCust(id){
+  form('টাকা জমা নিন',[{l:'কত টাকা?',v:'',m:1}],'জমা করুন',v=>{
+    const a=num(v[0]);if(!(a>0)){toast('পরিমাণ ঠিক নয়');return false}
+    S.tx.push({id:nid(),t:Date.now(),k:'pay',cid:id,amt:a});save();render();openCust(id);toast(tk(a)+' জমা হয়েছে')})
+}
+function addBaki(id){
+  form('বাকি যোগ করুন',[{l:'কত টাকা?',v:'',m:1},{l:'কীসের জন্য? (না লিখলেও চলবে)',v:''}],'বাকি লিখুন',v=>{
+    const a=num(v[0]);if(!(a>0)){toast('পরিমাণ ঠিক নয়');return false}
+    S.tx.push({id:nid(),t:Date.now(),k:'baki',cid:id,lines:[],note:v[1],amt:a});save();render();openCust(id)})
+}
+function renameCust(id){
+  const c=S.cust.find(x=>x.id===id);
+  form('নাম ও ফোন',[{l:'নাম',v:c.n},{l:'ফোন নম্বর',v:c.ph||'',t:'tel'}],'সেভ করুন',v=>{
+    if(!v[0]){toast('নাম লিখুন');return false}c.n=v[0];c.ph=v[1];save();render();openCust(id);toast('সেভ হয়েছে')})
+}
+function delCust(id){
+  const b=bal(id);
+  ask(cname(id)+'-কে মুছবেন?'+(b>0?'\nতাঁর '+bn(b)+' টাকা বাকি আছে!':'')+'\nতাঁর সব লেনদেনও মুছে যাবে।',()=>{
+    S.cust=S.cust.filter(c=>c.id!==id);S.tx=S.tx.filter(x=>x.cid!==id);save();closeDlg();render()},'মুছুন')
+}
+
+/* ---------- দৈনিক হিসাব ---------- */
+function sums(day){
+  const r={cash:0,baki:0,pay:0,sale:0,list:[]};
+  S.tx.forEach(x=>{if(dk(x.t)!==day)return;
+    if(x.k==='sale'){r.cash+=x.paid;r.baki+=x.due;r.sale+=x.total}else if(x.k==='baki')r.baki+=x.amt;else if(x.k==='pay')r.pay+=x.amt;
+    r.list.push(x)});
+  r.in=r.cash+r.pay;r.list.sort((a,b)=>b.t-a.t);return r
+}
+function txCard(x){
+  const who=x.cid?E(cname(x.cid)):'খুচরা';let sub,right,tags='';
+  if(x.k==='sale'){sub=tm(x.t)+' · '+who+' · নং '+bn(x.inv||x.id);right=tk(x.total);
+    tags=`<span class="tag ok">পেয়েছি ${tk(x.recv)}</span>`+(x.change?`<span class="tag">ফেরত ${tk(x.change)}</span>`:'')+(x.due?`<span class="tag red">বাকি ${tk(x.due)}</span>`:'')}
+  else if(x.k==='pay'){sub=dfmt(x.t)+', '+tm(x.t)+' · '+who;right='+ '+tk(x.amt)}
+  else{sub=dfmt(x.t)+', '+tm(x.t)+' · '+who;right=tk(x.amt)}
+  return `<div class="card tx"><div class="li" style="cursor:default"><div>${E(lineText(x))}<small>${sub}</small></div><div class="amt ${x.k==='pay'?'ok':''}">${right}</div></div>${tags?`<div class="tags">${tags}</div>`:''}<div class="acts">${x.k==='sale'?`<button class="b ghost sm" onclick="invoice(${x.id})">🧾 ইনভয়েস</button>`:''}<button class="b ghost sm" onclick="editTx(${x.id})">✎ এডিট</button><button class="b ghost sm" onclick="delTx(${x.id})">🗑 ডিলিট</button></div></div>`
+}
+function renderHisab(){
+  const d=$('#dt');if(!d.value)d.value=dk(Date.now());
+  const r=sums(d.value);
+  $('#stats').innerHTML=`<div class="stat"><span>মোট বিক্রি</span><b>${tk(r.sale)}</b></div><div class="stat"><span>হাতে এল (নগদ + জমা)</span><b class="ok">${tk(r.in)}</b></div><div class="stat"><span>নগদ বিক্রি</span><b>${tk(r.cash)}</b></div><div class="stat"><span>বাকি দেওয়া হলো</span><b class="red">${tk(r.baki)}</b></div>`;
+  $('#txList').innerHTML=r.list.length?r.list.map(txCard).join(''):'<div class="empty">এই দিনে কোনো লেনদেন নেই</div>';
+  let w='';for(let i=0;i<7;i++){const t=Date.now()-i*864e5,s=sums(dk(t));w+=`<div class="card li" onclick="$('#dt').value='${dk(t)}';renderHisab()"><div>${dfmt(t)}</div><div class="amt">বিক্রি ${tk(s.sale)} <small>হাতে ${tk(s.in)}</small></div></div>`}
+  $('#week').innerHTML=w
+}
+function afterTx(msg){save();render();if(curCust&&$('#dlg').open)openCust(curCust);toast(msg||'সেভ হয়েছে')}
+function delTx(id){ask('এই লেনদেনটি ডিলিট করবেন?',()=>{S.tx=S.tx.filter(x=>x.id!==id);afterTx('ডিলিট হয়েছে')},'ডিলিট')}
+function editTx(id){
+  const x=S.tx.find(t=>t.id===id);if(!x)return;
+  if(x.k==='pay'){form('জমার টাকা বদলান',[{l:'কত টাকা?',v:x.amt,m:1}],'সেভ করুন',v=>{const a=num(v[0]);if(!(a>0)){toast('পরিমাণ ঠিক নয়');return false}x.amt=a;afterTx()});return}
+  if(x.k==='baki'){form('বাকি বদলান',[{l:'কত টাকা?',v:x.amt,m:1},{l:'কীসের জন্য',v:x.note||''}],'সেভ করুন',v=>{const a=num(v[0]);if(!(a>0)){toast('পরিমাণ ঠিক নয়');return false}x.amt=a;x.note=v[1];afterTx()});return}
+  const d=$('#dlg2');
+  d.innerHTML=`<form id="ff"><h3>বিক্রি এডিট (নং ${bn(x.inv||x.id)})</h3>
+  ${x.lines.map((l,i)=>`<div class="el"><span>${E(l.n)}</span><input id="lp${i}" inputmode="decimal" value="${l.p}" aria-label="দাম"><i>×</i><input id="lq${i}" inputmode="decimal" value="${l.q}" aria-label="পরিমাণ"></div>`).join('')}
+  <p class="hint">বাঁয়ে দাম, ডানে পরিমাণ। পরিমাণ ০ দিলে পণ্যটি বাদ যাবে।</p>
+  <label for="lr">কাস্টমার কত টাকা দিয়েছিলেন?</label><input id="lr" inputmode="decimal" value="${x.recv}">
+  <label for="lc">কাস্টমার</label><select id="lc"><option value="">— খুচরা —</option>${S.cust.map(c=>`<option value="${c.id}" ${c.id===x.cid?'selected':''}>${E(c.n)}</option>`).join('')}</select>
+  <div class="row" style="margin-top:14px"><button type="button" class="b ghost" onclick="$('#dlg2').close()">বাতিল</button><button class="b" type="submit">সেভ করুন</button></div></form>`;
+  $('#ff').onsubmit=e=>{e.preventDefault();
+    const ls=[];let t=0;
+    for(let i=0;i<x.lines.length;i++){const p=num($('#lp'+i).value),q=num($('#lq'+i).value);if(!(p>=0)||!(q>=0)){toast('দাম ও পরিমাণ সংখ্যায় লিখুন');return}if(q>0){ls.push({n:x.lines[i].n,p,q});t+=p*q}}
+    if(!ls.length){toast('অন্তত একটি পণ্য রাখুন — পুরোটা মুছতে ডিলিট চাপুন');return}
+    const raw=$('#lr').value.trim(),rv=raw===''?0:num(raw);if(!(rv>=0)){toast('টাকার পরিমাণ ঠিক নয়');return}
+    const paid=Math.min(rv,t),due=t-paid,cid=$('#lc').value?Number($('#lc').value):null;
+    if(due>0&&!cid){toast('বাকি থাকলে কাস্টমার বেছে নিন');return}
+    Object.assign(x,{lines:ls,amt:t,total:t,paid,due,recv:rv,change:Math.max(0,rv-t),cid});d.close();afterTx()};
+  if(!d.open)d.showModal()
+}
+
+/* ---------- ব্যাকআপ: ফাইল/মেইল ---------- */
+function saveShop(){S.shop=$('#sn').value.trim()||'চায়ের দোকান';S.phone=$('#sp').value.trim();S.addr=$('#sa').value.trim();S.note=$('#snote').value.trim();save();render();toast('সেভ হয়েছে')}
+function renderBack(){
+  [['sn',S.shop],['sp',S.phone],['sa',S.addr],['snote',S.note]].forEach(([k,v])=>{if(document.activeElement.id!==k)$('#'+k).value=v||''});
+  if(document.activeElement.id!=='em')$('#em').value=S.email||'';
+  if(document.activeElement.id!=='gcid')$('#gcid').value=S.gcid||'';
+  $('#lastBk').textContent=S.lastBackup?'শেষ ফাইল/মেইল ব্যাকআপ: '+new Date(S.lastBackup).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'এখনো ফাইল/মেইল ব্যাকআপ নেওয়া হয়নি';
+  $('#gStat').textContent=(tok&&Date.now()<tokExp?'✓ লগইন আছে। ':'লগইন নেই। ')+(S.driveAt?'শেষ ড্রাইভ ব্যাকআপ: '+new Date(S.driveAt).toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'এখনো ড্রাইভে ব্যাকআপ হয়নি');
+  const gn=$('#gNote');
+  if(location.protocol==='file:'){gn.hidden=false;gn.textContent='গুগল লগইন চালু করতে এই ফাইলটি ইন্টারনেটের একটি ঠিকানায় (https://…) রাখতে হবে। ফাইল হিসেবে সরাসরি খুললে গুগল লগইন চলে না — তখন নিচের জিমেইল/ফাইল ব্যাকআপ ব্যবহার করুন।'}else gn.hidden=true;
+  const old=!S.lastBackup&&!S.driveAt||Math.max(S.lastBackup,S.driveAt)<Date.now()-7*864e5;
+  $('#bkNotice').innerHTML=old&&S.tx.length>5?'<div class="notice">⚠ অনেকদিন ব্যাকআপ নেওয়া হয়নি। "ব্যাকআপ" ট্যাব থেকে রেখে দিন।</div>':''
+}
+function saveEmail(){S.email=$('#em').value.trim();save()}
+function dl(){
+  const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='chai-hisab-backup-'+dk(Date.now())+'.json';document.body.appendChild(a);a.click();a.remove();
+  S.lastBackup=Date.now();save();renderBack();toast('ফাইল ডাউনলোড হয়েছে')
+}
+function mailBackup(){
+  saveEmail();
+  const due=S.cust.map(c=>({n:c.n,ph:c.ph,b:bal(c.id)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
+  const summary=S.shop+' — হিসাবের ব্যাকআপ ('+new Date().toLocaleDateString('bn-BD')+')\nমোট বাকি: '+bn(totalDue())+' টাকা\n\n'+(due.map(x=>x.n+(x.ph?' ('+x.ph+')':'')+': '+bn(x.b)+' টাকা').join('\n')||'কারো বাকি নেই');
+  const mk=b=>'https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(S.email)+'&su='+encodeURIComponent(S.shop+' হিসাব ব্যাকআপ '+dk(Date.now()))+'&body='+encodeURIComponent(b);
+  let url=mk(summary+'\n\n--- ব্যাকআপ ডেটা ---\n'+JSON.stringify(S)),attach=false;
+  if(url.length>7500){url=mk(summary+'\n\n(ডেটা বড় হওয়ায় ফাইল আলাদা ডাউনলোড হয়েছে — সেটি এই মেইলে অ্যাটাচ করুন)');attach=true}
+  if(attach)dl();else{S.lastBackup=Date.now();save();renderBack()}
+  window.open(url,'_blank');toast(attach?'ডাউনলোড হওয়া ফাইলটি মেইলে অ্যাটাচ করে পাঠান':'জিমেইল খুলছে — "Send" চাপুন')
+}
+function applyData(d){const keep={gcid:S.gcid,email:S.email};S=Object.assign(fresh(),d,keep);fix(S);save();render()}
+function restore(inp){
+  const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.items)||!Array.isArray(d.tx)||!Array.isArray(d.cust))throw 0;
+    ask('বর্তমান হিসাব মুছে এই ব্যাকআপ বসাবেন?',()=>{applyData(d);toast('ব্যাকআপ ফেরত এসেছে')},'বসান')}
+    catch(e){toast('ফাইলটি ঠিক নয়')}inp.value=''};
+  r.readAsText(f)
+}
+function wipe(){ask('সত্যিই সব হিসাব মুছবেন? আর ফেরত আনা যাবে না।',()=>ask('আবার নিশ্চিত করুন: সব হিসাব মুছে যাবে।',()=>{const k={gcid:S.gcid,email:S.email};S=Object.assign(fresh(),k);cart={};ex=[];save();render()},'সব মুছুন'),'এগিয়ে যান')}
+
+/* ---------- গুগল ড্রাইভ ব্যাকআপ ---------- */
+let tok=null,tokExp=0,tc=null;
+const GF='chai-hisab-backup.json';
+function saveG(){S.gcid=$('#gcid').value.trim();tc=null;save()}
+function gLogin(cb){
+  if(location.protocol==='file:'){toast('গুগল লগইনের জন্য ফাইলটি https ঠিকানায় রাখুন');return}
+  if(!S.gcid){toast('আগে Client ID বসান');return}
+  if(!window.google||!google.accounts){toast('ইন্টারনেট চালু করে আবার চেষ্টা করুন');return}
+  tc=google.accounts.oauth2.initTokenClient({client_id:S.gcid,scope:'https://www.googleapis.com/auth/drive.appdata',
+    callback:r=>{if(r.error){toast('লগইন হয়নি: '+r.error);return}tok=r.access_token;tokExp=Date.now()+(r.expires_in-60)*1000;renderBack();if(cb)cb();else gUpload(true)}});
+  tc.requestAccessToken({prompt:tok?'':'select_account'})
+}
+function gReady(cb){if(tok&&Date.now()<tokExp)return true;gLogin(cb);return false}
+async function gFind(){
+  const r=await fetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q="+encodeURIComponent("name='"+GF+"'"),{headers:{Authorization:'Bearer '+tok}});
+  if(!r.ok)throw new Error(r.status);const j=await r.json();return j.files&&j.files[0]?j.files[0].id:null
+}
+async function gUpload(loud){
+  if(!gReady(()=>gUpload(loud)))return;
+  try{
+    const id=await gFind(),data=JSON.stringify(S);let r;
+    if(id)r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:data});
+    else{const bd='chaiBnd7';r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'multipart/related; boundary='+bd},
+      body:`--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:GF,parents:['appDataFolder']})}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${bd}--`})}
+    if(!r.ok)throw new Error(r.status);
+    S.driveAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}renderBack();if(loud)toast('গুগল ড্রাইভে ব্যাকআপ হয়েছে ✓')
+  }catch(e){if(loud)toast('ব্যাকআপ হয়নি ('+e.message+') — আবার চেষ্টা করুন')}
+}
+async function gRestore(){
+  if(!gReady(gRestore))return;
+  try{
+    const id=await gFind();if(!id){toast('ড্রাইভে কোনো ব্যাকআপ পাওয়া যায়নি');return}
+    const r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok)throw new Error(r.status);const d=await r.json();
+    if(!Array.isArray(d.items)||!Array.isArray(d.tx))throw new Error('ফাইল ঠিক নয়');
+    ask('ড্রাইভের ব্যাকআপ বসালে এই ফোনের বর্তমান হিসাব বদলে যাবে। বসাবেন?',()=>{applyData(d);toast('ড্রাইভ থেকে ফেরত এসেছে')},'বসান')
+  }catch(e){toast('ফেরত আনা যায়নি ('+e.message+')')}
+}
+
+
+/* ---------- ছবি (ইনভয়েস / রিপোর্ট) ---------- */
+const W=720,PAD=32,FF='"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif';
+function T(x,s,px,py,o){o=o||{};x.font=`${o.w||400} ${o.s||20}px ${FF}`;x.fillStyle=o.c||'#1c2620';x.textAlign=o.a||'left';x.textBaseline='alphabetic';x.fillText(String(s),px,py)}
+function fit(x,s,mw,o){o=o||{};x.font=`${o.w||400} ${o.s||20}px ${FF}`;s=String(s);if(x.measureText(s).width<=mw)return s;while(s.length>1&&x.measureText(s+'…').width>mw)s=s.slice(0,-1);return s+'…'}
+function R(x,px,py,w,h,col,r){x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(px,py,w,h,r||0);else x.rect(px,py,w,h);x.fill()}
+function HR(x,py){R(x,PAD,py,W-2*PAD,1.5,'#dfe6db')}
+function head(x,title,sub){
+  R(x,0,0,W,118,'#14432b');
+  T(x,fit(x,S.shop,W-2*PAD-170,{s:30,w:700}),PAD,56,{s:30,w:700,c:'#fff'});
+  const info=[S.phone,S.addr].filter(Boolean).join(' · ');
+  if(info)T(x,fit(x,info,W-2*PAD-170,{s:16}),PAD,88,{s:16,c:'#cfe3d5'});
+  x.font=`600 18px ${FF}`;const tw=x.measureText(title).width+30;
+  R(x,W-PAD-tw,36,tw,42,'#c98400',21);T(x,title,W-PAD-tw/2,65,{s:18,w:600,c:'#fff',a:'center'});
+  if(sub){T(x,fit(x,sub,W-2*PAD,{s:19}),PAD,156,{s:19,c:'#66736b'});return 184}return 148
+}
+function stats(x,y,a){
+  const w=(W-2*PAD-14)/2;
+  a.forEach((s,i)=>{const px=PAD+(i%2)*(w+14),py=y+Math.floor(i/2)*94;R(x,px,py,w,82,s[2]||'#f1f5ee',14);T(x,s[0],px+16,py+30,{s:16,c:'#66736b'});T(x,s[1],px+16,py+68,{s:28,w:700,c:s[3]||'#14432b'})});
+  return y+Math.ceil(a.length/2)*94+8
+}
+function sec(x,y,t){T(x,t,PAD,y+24,{s:21,w:700,c:'#14432b'});HR(x,y+36);return y+56}
+function row(x,y,cols,o){o=o||{};cols.forEach(c=>{const w=c.w||o.w;T(x,fit(x,c.t,c.mw||400,{s:o.s||19,w}),c.x,y,{s:o.s||19,w,c:c.c||o.c,a:c.a})});return y+(o.h||36)}
+function foot(x,y){y+=10;HR(x,y);T(x,S.note||'ধন্যবাদ',W/2,y+38,{s:20,w:600,c:'#14432b',a:'center'});T(x,'তৈরি: '+new Date().toLocaleString('bn-BD',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),W/2,y+66,{s:14,c:'#8a968e',a:'center'});return y+88}
+function dfull(day){return new Date(day+'T12:00:00').toLocaleDateString('bn-BD',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function makeImg(build){
+  const c=document.createElement('canvas');c.width=W;c.height=4000;
+  const H=Math.ceil(build(c.getContext('2d')));
+  c.width=W*2;c.height=H*2;const x=c.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,W,H);build(x);return c
+}
+let cur={};
+async function showImg(title,fname,build,phone){
+  try{await document.fonts.load('600 20px "Hind Siliguri"','আ')}catch(e){}
+  makeImg(build).toBlob(b=>{
+    cur={b,fname,title,phone};const u=URL.createObjectURL(b),d=$('#dlg2');
+    d.innerHTML=`<h3>${E(title)}</h3><img class="prev" src="${u}" alt="${E(title)}"><div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="b" onclick="shareImg()">📤 হোয়াটসঅ্যাপ / শেয়ার</button><button class="b ghost" onclick="saveImg()">⬇ ডাউনলোড</button></div>${phone?`<div class="row" style="margin-top:8px"><button class="b ghost" onclick="waChat()">💬 ${E(phone)} -এর চ্যাট খুলুন</button></div>`:''}<div class="row" style="margin-top:8px"><button class="b ghost" onclick="$('#dlg2').close()">বন্ধ</button></div>`;
+    if(!d.open)d.showModal()},'image/png')
+}
+function saveImg(){const a=document.createElement('a');a.href=URL.createObjectURL(cur.b);a.download=cur.fname;document.body.appendChild(a);a.click();a.remove();toast('ছবি ডাউনলোড হয়েছে')}
+function shareImg(){
+  const f=new File([cur.b],cur.fname,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:cur.title}).catch(()=>{});
+  else{saveImg();toast('ছবি ডাউনলোড হয়েছে — হোয়াটসঅ্যাপে গিয়ে অ্যাটাচ করুন')}
+}
+const waNum=p=>{p=String(p||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/\D/g,'');return p.startsWith('880')?p:p.startsWith('0')?'88'+p:p};
+function waChat(){saveImg();window.open('https://wa.me/'+waNum(cur.phone),'_blank');toast('চ্যাটে ছবিটি অ্যাটাচ করে পাঠান')}
+
+function bakiRows(){return S.cust.map(c=>({c,b:bal(c.id)})).filter(o=>o.b>0).sort((a,b)=>b.b-a.b)}
+function dayPic(){const day=$('#dt').value||dk(Date.now());showImg('দৈনিক হিসাব','hisab-'+day+'.png',x=>{
+  const r=sums(day);let y=head(x,'দৈনিক হিসাব',dfull(day));
+  y=stats(x,y,[['মোট বিক্রি',tk(r.sale)],['হাতে এল (নগদ + জমা)',tk(r.in)],['নগদ পেয়েছি',tk(r.cash)],['বাকি দিয়েছি',tk(r.baki),'#fff1d6','#b3261e']]);
+  const m={},gv={},cl={};
+  r.list.forEach(t=>{
+    if(t.k==='sale'){t.lines.forEach(l=>{const k=l.n+' ('+bn(l.p)+')';m[k]=m[k]||{q:0,a:0};m[k].q+=l.q;m[k].a+=l.q*l.p});if(t.due>0)gv[cname(t.cid)]=(gv[cname(t.cid)]||0)+t.due}
+    else if(t.k==='baki')gv[cname(t.cid)]=(gv[cname(t.cid)]||0)+t.amt;
+    else if(t.k==='pay')cl[cname(t.cid)]=(cl[cname(t.cid)]||0)+t.amt});
+  y=sec(x,y+8,'কী কত বিক্রি');const ks=Object.keys(m);
+  if(!ks.length)y=row(x,y+4,[{t:'কোনো বিক্রি নেই',x:PAD,c:'#66736b'}]);
+  ks.forEach(k=>{y=row(x,y+4,[{t:k,x:PAD,mw:370},{t:'× '+bn(m[k].q),x:520,a:'right',mw:100,c:'#66736b'},{t:tk(m[k].a),x:W-PAD,a:'right',mw:150,w:600}])});
+  if(Object.keys(gv).length){y=sec(x,y+10,'বাকি দেওয়া হলো');Object.keys(gv).forEach(k=>{y=row(x,y+4,[{t:k,x:PAD,mw:420},{t:tk(gv[k]),x:W-PAD,a:'right',mw:150,w:600,c:'#b3261e'}])})}
+  if(Object.keys(cl).length){y=sec(x,y+10,'জমা নেওয়া হলো');Object.keys(cl).forEach(k=>{y=row(x,y+4,[{t:k,x:PAD,mw:420},{t:tk(cl[k]),x:W-PAD,a:'right',mw:150,w:600,c:'#1f7a45'}])})}
+  return foot(x,y+8)})}
+function weekPic(){showImg('সাপ্তাহিক হিসাব','hisab-saptahik-'+dk(Date.now())+'.png',x=>{
+  const days=[];for(let i=6;i>=0;i--){const t=Date.now()-i*864e5;days.push({t,r:sums(dk(t))})}
+  const tot=days.reduce((a,d)=>({sale:a.sale+d.r.sale,in:a.in+d.r.in,baki:a.baki+d.r.baki,pay:a.pay+d.r.pay,cash:a.cash+d.r.cash}),{sale:0,in:0,baki:0,pay:0,cash:0});
+  let y=head(x,'সাপ্তাহিক হিসাব',dfmt(days[0].t)+' থেকে '+dfmt(days[6].t));
+  y=stats(x,y,[['৭ দিনে মোট বিক্রি',tk(tot.sale)],['হাতে এল',tk(tot.in)],['বাকি দিয়েছি',tk(tot.baki),'#fff1d6','#b3261e'],['এখন মোট বাকি',tk(totalDue()),'#fde7e5','#b3261e']]);
+  y=sec(x,y+8,'দিনভিত্তিক');
+  const cx=[262,402,542,688];
+  y=row(x,y+2,[{t:'দিন',x:PAD},{t:'বিক্রি',x:cx[0],a:'right'},{t:'নগদ',x:cx[1],a:'right'},{t:'বাকি',x:cx[2],a:'right'},{t:'জমা',x:cx[3],a:'right'}],{s:16,c:'#66736b',h:30});
+  const mx=Math.max(1,...days.map(d=>d.r.sale));
+  days.forEach(d=>{const r=d.r;y=row(x,y+4,[{t:dfmt(d.t),x:PAD,mw:110},{t:tk(r.sale),x:cx[0],a:'right',mw:120,w:600},{t:tk(r.cash),x:cx[1],a:'right',mw:130},{t:tk(r.baki),x:cx[2],a:'right',mw:130,c:'#b3261e'},{t:tk(r.pay),x:cx[3],a:'right',mw:130,c:'#1f7a45'}],{h:30});
+    R(x,PAD,y,W-2*PAD,6,'#eef2ea',3);if(r.sale)R(x,PAD,y,(W-2*PAD)*r.sale/mx,6,'#1f6b43',3);y+=16});
+  HR(x,y);y+=34;
+  y=row(x,y,[{t:'মোট',x:PAD,w:700},{t:tk(tot.sale),x:cx[0],a:'right',mw:120,w:700},{t:tk(tot.cash),x:cx[1],a:'right',mw:130,w:700},{t:tk(tot.baki),x:cx[2],a:'right',mw:130,w:700,c:'#b3261e'},{t:tk(tot.pay),x:cx[3],a:'right',mw:130,w:700,c:'#1f7a45'}]);
+  return foot(x,y)})}
+function bakiPic(){showImg('বাকির তালিকা','baki-talika-'+dk(Date.now())+'.png',x=>{
+  const L=bakiRows();let y=head(x,'বাকির তালিকা',dfull(dk(Date.now())));
+  y=stats(x,y,[['মোট বাকি',tk(totalDue()),'#fde7e5','#b3261e'],['কতজনের বাকি',bn(L.length)+' জন']]);
+  y=sec(x,y+8,'কার কত বাকি');
+  if(!L.length)y=row(x,y+4,[{t:'কারো বাকি নেই 🎉',x:PAD,c:'#66736b'}]);
+  L.forEach(o=>{T(x,fit(x,o.c.n,430,{s:21,w:600}),PAD,y+8,{s:21,w:600});if(o.c.ph)T(x,o.c.ph,PAD,y+32,{s:15,c:'#66736b'});T(x,tk(o.b),W-PAD,y+14,{s:23,w:700,c:'#b3261e',a:'right'});y+=o.c.ph?54:44;R(x,PAD,y-8,W-2*PAD,1,'#eef2ea')});
+  return foot(x,y)})}
+function stmtPic(id){const c=S.cust.find(k=>k.id===id);if(!c)return;showImg('হিসাবের ছবি — '+c.n,'hisab-'+c.n+'.png',x=>{
+  const b=bal(id);let y=head(x,'হিসাবের বিবরণ',c.n+(c.ph?' · '+c.ph:''));
+  y=stats(x,y,[[b>=0?'বর্তমান বাকি':'অগ্রিম জমা',tk(Math.abs(b)),b>0?'#fde7e5':'#e3f3e8',b>0?'#b3261e':'#1f7a45'],['তারিখ',dfmt(Date.now())]]);
+  y=sec(x,y+8,'সাম্প্রতিক লেনদেন');
+  const h=S.tx.filter(t=>t.cid===id).sort((a,b)=>b.t-a.t).slice(0,25);
+  if(!h.length)y=row(x,y+4,[{t:'কোনো লেনদেন নেই',x:PAD,c:'#66736b'}]);
+  h.forEach(t=>{const pay=t.k==='pay',a=t.k==='sale'?t.due:t.amt;
+    y=row(x,y+4,[{t:dfmt(t.t),x:PAD,mw:90,c:'#66736b'},{t:lineText(t),x:132,mw:330},{t:(t.k==='sale'&&!t.due?'নগদ ':pay?'− ':'+ ')+tk(pay?t.amt:a),x:W-PAD,a:'right',mw:170,w:600,c:pay||(t.k==='sale'&&!t.due)?'#1f7a45':'#b3261e'}])});
+  return foot(x,y)},c.ph)}
+function invoice(id){
+  const t=S.tx.find(z=>z.id===id);if(!t)return;const c=t.cid?S.cust.find(k=>k.id===t.cid):null;
+  showImg('ইনভয়েস নং '+bn(t.inv||t.id),'invoice-'+(t.inv||t.id)+'.png',x=>{
+    let y=head(x,'ইনভয়েস','নং '+bn(t.inv||t.id)+' · '+dfmt(t.t)+', '+tm(t.t));
+    if(c){T(x,'কাস্টমার:',PAD,y+4,{s:18,c:'#66736b'});T(x,fit(x,c.n+(c.ph?' · '+c.ph:''),480,{s:20,w:600}),128,y+4,{s:20,w:600});y+=30}
+    y+=6;R(x,PAD,y,W-2*PAD,40,'#eef5ee',8);
+    const cx={n:PAD+12,p:430,q:530,t:W-PAD-12};
+    row(x,y+27,[{t:'পণ্য',x:cx.n},{t:'দাম',x:cx.p,a:'right'},{t:'পরিমাণ',x:cx.q,a:'right'},{t:'মোট',x:cx.t,a:'right'}],{s:16,c:'#4a5a50',w:600});y+=62;
+    t.lines.forEach(l=>{y=row(x,y,[{t:l.n,x:cx.n,mw:300},{t:bn(l.p),x:cx.p,a:'right'},{t:bn(l.q),x:cx.q,a:'right'},{t:tk(l.p*l.q),x:cx.t,a:'right',mw:130}],{h:38});R(x,PAD,y-26,W-2*PAD,1,'#eef2ea')});
+    y+=14;
+    const kv=(k,v,o)=>{o=o||{};T(x,k,380,y,{s:o.s||19,c:o.c||'#4a5a50',w:o.w});T(x,v,W-PAD-12,y,{s:o.s||19,c:o.vc||'#1c2620',w:o.w||600,a:'right'});y+=o.h||34};
+    R(x,360,y-28,W-PAD-360,2,'#14432b');y+=8;
+    kv('মোট',tk(t.total),{s:24,w:700,h:42,c:'#14432b',vc:'#14432b'});
+    kv('কাস্টমার দিয়েছেন',tk(t.recv));
+    if(t.change)kv('ফেরত দেওয়া হয়েছে',tk(t.change));
+    if(t.due)kv('এই বিলের বাকি',tk(t.due),{vc:'#b3261e',c:'#b3261e'});
+    if(c&&bal(c.id)>0)kv('সর্বমোট বাকি (এখন)',tk(bal(c.id)),{vc:'#b3261e',c:'#b3261e',w:700});
+    if(!t.due)kv('অবস্থা','পরিশোধিত ✓',{vc:'#1f7a45'});
+    return foot(x,y+4)},c&&c.ph)
+}
+
+$('#shop').onclick=()=>form('দোকানের নাম',[{l:'নাম',v:S.shop}],'সেভ করুন',v=>{if(!v[0])return false;S.shop=v[0];save();render()});
+render();
+</script>
+</body>
+</html>
